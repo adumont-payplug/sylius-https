@@ -27,6 +27,7 @@ services:
             # This should correspond to the server declared in PHPStorm `Preferences | Languages & Frameworks | PHP | Servers`
             # Then PHPStorm will use the corresponding path mappings
             PHP_IDE_CONFIG: serverName=sylius
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES:-REMOTE_ADDR}
         extra_hosts:
             - "host.docker.internal:host-gateway"
         volumes:
@@ -49,7 +50,7 @@ services:
         volumes:
             - ./public:/srv/sylius/public:ro
             # if you develop on Linux, you may use a bind-mounted host directory instead
-#            - ./public/media:/srv/sylius/public/media:ro
+            #            - ./public/media:/srv/sylius/public/media:ro
             - public-media:/srv/sylius/public/media:ro,nocopy
         ports:
             - "80:80"
@@ -68,6 +69,15 @@ services:
     mailhog:
         ports:
             - "8025:8025"
+    ngrok:
+        image: ngrok/ngrok:latest
+        environment:
+            NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+        command: http --domain=${NGROK_HOSTNAME} nginx:80
+        depends_on:
+            - nginx
+        ports:
+            - "4040:4040"   # ngrok local dashboard
 
 volumes:
     mysql-data:
